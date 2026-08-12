@@ -1,0 +1,15 @@
+services:
+  web:
+    build: .
+    image: shaadi-web:latest
+    container_name: shaadi-web
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - DJANGO_SETTINGS_MODULE=first.settings
+    volumes:
+      # Persist the SQLite DB file and uploaded media on the host,
+      # so data survives container rebuilds/restarts.
+      - ./data/db.sqlite3:/app/db.sqlite3
+      - ./data/media:/app/media

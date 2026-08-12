@@ -3,16 +3,22 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from .models import CustomUser
 
+
 class CustomUserAdmin(UserAdmin):
     list_display = ('username', 'email', 'first_name', 'last_name', 'is_staff')
     search_fields = ('username', 'email', 'first_name', 'last_name')
     ordering = ('username',)
-    
+
+    # last_login and date_joined use auto_now/auto_now_add on CustomUser,
+    # which makes them non-editable — they must be listed as readonly_fields
+    # or the admin change form throws a FieldError when rendering fieldsets.
+    readonly_fields = ('last_login', 'date_joined')
+
     fieldsets = (
         (None, {'fields': ('username', 'password')}),
         ('Personal Info', {'fields': (
-            'first_name', 'last_name', 'email', 
-            'gender', 'date_of_birth', 'religion', 'phone', 
+            'first_name', 'last_name', 'email',
+            'gender', 'date_of_birth', 'religion', 'phone',
             'address', 'profile_picture', 'bio', 'profession', 'education'
         )}),
         ('Partner Preferences', {'fields': (
@@ -21,12 +27,13 @@ class CustomUserAdmin(UserAdmin):
         ('Permissions', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),
         ('Important dates', {'fields': ('last_login', 'date_joined')}),
     )
-    
+
     add_fieldsets = (
         (None, {
             'classes': ('wide',),
             'fields': ('username', 'email', 'password1', 'password2'),
         }),
     )
+
 
 admin.site.register(CustomUser, CustomUserAdmin)

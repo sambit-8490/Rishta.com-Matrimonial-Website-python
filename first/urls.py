@@ -1,6 +1,5 @@
 """
 URL configuration for first project.
-
 The `urlpatterns` list routes URLs to views. For more information please see:
     https://docs.djangoproject.com/en/5.2/topics/http/urls/
 Examples:
@@ -15,14 +14,21 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import path, include, re_path
 from django.conf import settings
-from django.conf.urls.static import static
-
+from django.views.static import serve
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('shaadi.urls')),  # Include the URLs from the shaadi app
 ]
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+# Serve user-uploaded media files.
+# Note: this project runs with DEBUG = False (see settings.py), so the usual
+# `django.conf.urls.static.static()` helper is a no-op here -- it only adds
+# routes when DEBUG is True. We serve media explicitly instead, regardless
+# of DEBUG. Fine for a small/self-hosted deployment; for heavier traffic,
+# move media serving to WhiteNoise/nginx/S3 instead of Django.
+urlpatterns += [
+    re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
+]
